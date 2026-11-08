@@ -5,12 +5,14 @@ class GameMain : G2AppBase
     private enum Scene
     {
         MainMenu,
-        Play
+        Play,
+        Result
     }
 
     private G2Audio _backgroundMusic;
     private MainMenu _mainMenu;
     private PlayScene _playScene;
+    private ResultScreen _resultScreen;
     private Scene _scene = Scene.MainMenu;
 
     public override System.Drawing.Size ScreenSize => GameGlobal.ScreenSize;
@@ -21,7 +23,8 @@ class GameMain : G2AppBase
         string bgmDir = "resource/audio/bgm/";
         _backgroundMusic = new G2Audio(bgmDir + "background.wav");
         _mainMenu = new MainMenu();
-        _playScene = new PlayScene();
+        _playScene = new PlayScene(RenderTarget);
+        _resultScreen = new ResultScreen(RenderTarget);
     }
 
     protected override void Initialize()
@@ -37,6 +40,7 @@ class GameMain : G2AppBase
             int clickedButton = _mainMenu.Update(Input);
             if (clickedButton == 0)
             {
+                _playScene.Reset();
                 _scene = Scene.Play;
             }
             else if (clickedButton == 1)
@@ -47,6 +51,26 @@ class GameMain : G2AppBase
         else if (_scene == Scene.Play)
         {
             _playScene.Update(Input, (float)DeltaTime);
+            if (_playScene.Result != PlayResult.None)
+            {
+                _resultScreen.Show(_playScene.Result);
+                _scene = Scene.Result;
+            }
+        }
+        else if (_scene == Scene.Result)
+        {
+            int clickedButton = _resultScreen.Update(Input);
+            if (clickedButton == 0)
+            {
+                // 이미지와 음원을 다시 읽지 않고 플레이 상태만 초기화한다.
+                _playScene.Reset();
+                _scene = Scene.Play;
+            }
+            else if (clickedButton == 1)
+            {
+                _mainMenu.Reset();
+                _scene = Scene.MainMenu;
+            }
         }
     }
 
@@ -60,12 +84,18 @@ class GameMain : G2AppBase
         {
             _playScene.Render(RenderTarget);
         }
+        else if (_scene == Scene.Result)
+        {
+            _playScene.Render(RenderTarget);
+            _resultScreen.Render(RenderTarget, Input);
+        }
     }
 
     public override void Dispose()
     {
         _backgroundMusic.Stop();
         _backgroundMusic.Dispose();
+        _resultScreen.Dispose();
         _playScene.Dispose();
         _mainMenu.Dispose();
         base.Dispose();
