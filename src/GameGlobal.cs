@@ -4,6 +4,6 @@
 
 public static class GameGlobal
 {
-	public static readonly System.Drawing.Size ScreenSize = new(960, 540);
-	public static readonly string GameName = "PARRY ACTION";
+	public static readonly System.Drawing.Size ScreenSize = new(960, 540); // 게임 화면의 가로·세로 크기(px)
+	public static readonly string GameName = "PARRY ACTION"; // 게임 창 제목
 }
